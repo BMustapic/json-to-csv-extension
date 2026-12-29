@@ -21,14 +21,14 @@ isProject: false
 
 ## Approach
 
-A Manifest V3 extension with plain JavaScript, no dependencies and no build step.
+A Manifest V2 extension (the target browser is Chromium 87, and V3 needs 88) with plain JavaScript, no dependencies and no build step.
 
 - Nothing runs until you click the extension icon. The page does not change.
 - The click opens a small popup with two buttons.
 - "Save CSV" saves a `.csv` file through the browser's normal download.
 - "Copy" puts the same text on the clipboard.
 - If the page is not JSON, the popup says so.
-- The extension sends no data and asks only for `activeTab` and `scripting`.
+- The extension sends no data and asks only for `activeTab`.
 
 Conversion rules:
 
@@ -37,7 +37,7 @@ Conversion rules:
 - A nested object becomes dotted columns, such as `price.value`.
 - If one item has more than one nested list, those lists stay as JSON text in one cell.
 - Columns are the union of all keys, in the order they first appear.
-- Numbers stay as written (`0.00000`). This uses the source text that `JSON.parse` passes to its reviver, so the manifest requires Chrome 114 or later.
+- Numbers stay as written (`0.00000`). The converter marks each number before it parses, so it works in Chromium 87.
 
 Expected output for your page:
 
@@ -50,7 +50,7 @@ nemo,timeframe,region,border,marketDate,quantity,grossCI
 
 | Path | Change |
 | ---- | ------ |
-| `manifest.json` | New. MV3, popup action, `activeTab` and `scripting` |
+| `manifest.json` | New. MV2, popup action, `activeTab` |
 | `popup.html` | New. Two buttons and a status line |
 | `popup.js` | New. Read the page text, convert it, save or copy |
 | `csv.js` | New. Pure conversion, usable in the popup and in tests |
@@ -59,7 +59,7 @@ nemo,timeframe,region,border,marketDate,quantity,grossCI
 ## Steps
 
 1. `convert`: write the tests from the sample above and the conversion rules, then write `csv.js`.
-2. `popup`: read the page with `chrome.scripting.executeScript`, then save or copy the result.
+2. `popup`: read the page with `chrome.tabs.executeScript`, then save or copy the result.
 3. `manifest`: add the manifest.
 4. `verify`: run `node --test`. Load the folder at `chrome://extensions` with "Load unpacked". Check the row count, the saved file and the copy button.
 

@@ -5,9 +5,18 @@
     constructor(text) {
       this.text = text;
     }
-    toJSON() {
-      return JSON.rawJSON(this.text);
-    }
+  }
+
+  // Marks numbers before parsing. This works in browsers where JSON.parse does not give the source text.
+  const TOKEN = /"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  const MARK = "\u0000";
+
+  function parse(text) {
+    JSON.parse(text); // Reject bad input before the text changes.
+    const marked = text.replace(TOKEN, (token) => (token[0] === '"' ? token : `"\\u0000${token}"`));
+    return JSON.parse(marked, (key, value) =>
+      typeof value === "string" && value.startsWith(MARK) ? new SourceNumber(value.slice(1)) : value,
+    );
   }
 
   const isObject = (value) =>
@@ -15,13 +24,21 @@
 
   const isObjectList = (value) => Array.isArray(value) && value.length > 0 && value.every(isObject);
 
+  function toJson(value) {
+    if (value instanceof SourceNumber) return value.text;
+    if (Array.isArray(value)) return `[${value.map(toJson).join(",")}]`;
+    if (!isObject(value)) return JSON.stringify(value);
+    const fields = Object.entries(value).map(([key, child]) => `${JSON.stringify(key)}:${toJson(child)}`);
+    return `{${fields.join(",")}}`;
+  }
+
   function addCell(row, column, value) {
     if (isObject(value)) {
       for (const [key, child] of Object.entries(value)) addCell(row, `${column}.${key}`, child);
     } else if (!Array.isArray(value)) {
       row.set(column, value instanceof SourceNumber ? value.text : String(value ?? ""));
     } else if (value.length > 0) {
-      row.set(column, JSON.stringify(value));
+      row.set(column, toJson(value));
     }
   }
 
@@ -52,9 +69,7 @@
   const quote = (cell) => (/[",\r\n]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell);
 
   function jsonToCsv(text) {
-    const value = JSON.parse(text, (key, parsed, context) =>
-      typeof parsed === "number" ? new SourceNumber(context.source) : parsed,
-    );
+    const value = parse(text);
     const rows = (Array.isArray(value) ? value : [value]).flatMap(toRows);
     const columns = [...new Set(rows.flatMap((row) => [...row.keys()]))];
     const lines = [columns, ...rows.map((row) => columns.map((column) => row.get(column) ?? ""))];

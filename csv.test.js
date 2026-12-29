@@ -69,3 +69,18 @@ test("accepts a single object and a list of plain values", () => {
 test("rejects text that is not JSON", () => {
   assert.throws(() => jsonToCsv("<html>"), SyntaxError);
 });
+
+test("keeps numbers as written in a browser older than Chrome 114", (t) => {
+  const parse = JSON.parse;
+  const rawJSON = JSON.rawJSON;
+  t.after(() => Object.assign(JSON, { parse, rawJSON }));
+  // Older engines give the reviver no source text and have no JSON.rawJSON.
+  JSON.parse = (text, reviver) =>
+    parse(text, reviver && function (key, value) { return reviver.call(this, key, value); });
+  delete JSON.rawJSON;
+
+  assert.equal(
+    jsonToCsv('[{"s":"a \\"1.50\\" b","n":-1.50e+3,"a":[{"x":0.00}],"b":[{"y":2}]}]'),
+    csv("s,n,a,b", '"a ""1.50"" b",-1.50e+3,"[{""x"":0.00}]","[{""y"":2}]"'),
+  );
+});

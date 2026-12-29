@@ -1,19 +1,20 @@
 const status = document.getElementById("status");
 
-async function readCsv() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+// Chrome shows a raw JSON page as one <pre> directly in <body>.
+const READ_PAGE = '(document.querySelector("body > pre") || document.body).textContent';
 
-  let text;
-  try {
-    const [injection] = await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      // Chrome shows a raw JSON page as one <pre> directly in <body>.
-      func: () => (document.querySelector("body > pre") ?? document.body).textContent,
+// Manifest V2 APIs take callbacks in Chromium 87.
+function readPage() {
+  return new Promise((resolve, reject) => {
+    chrome.tabs.executeScript({ code: READ_PAGE }, (results) => {
+      if (chrome.runtime.lastError) reject(new Error("The extension cannot read this page."));
+      else resolve(results[0]);
     });
-    text = injection.result;
-  } catch {
-    throw new Error("The extension cannot read this page.");
-  }
+  });
+}
+
+async function readCsv() {
+  const text = await readPage();
 
   try {
     return jsonToCsv(text);
