@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "JSON to CSV",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Saves or copies the JSON on a page as CSV.",
   "minimum_chrome_version": "87",
   "permissions": ["activeTab"],

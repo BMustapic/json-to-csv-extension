@@ -1,7 +1,10 @@
 const status = document.getElementById("status");
 
-// Chrome shows a raw JSON page as one <pre> directly in <body>.
-const READ_PAGE = '(document.querySelector("body > pre") || document.body).textContent';
+// Chrome shows a raw JSON page as one <pre> directly in <body>. An HTML page with elements of its
+// own gives no text, so JSON inside it is not converted.
+const READ_PAGE = `document.contentType === "text/html" && document.body.children.length > 0
+  ? ""
+  : (document.querySelector("body > pre") || document.body).textContent`;
 
 // Manifest V2 APIs take callbacks in Chromium 87.
 function readPage() {
@@ -16,12 +19,15 @@ function readPage() {
 async function readCsv() {
   const text = await readPage();
 
+  let csv;
   try {
-    return jsonToCsv(text);
+    csv = jsonToCsv(text);
   } catch (error) {
     if (error instanceof SyntaxError) throw new Error("This page is not JSON.");
     throw error;
   }
+  if (csv === "") throw new Error("This JSON has no data.");
+  return csv;
 }
 
 function save(csv) {
@@ -34,12 +40,12 @@ function save(csv) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function onClick(id, action, done) {
+function onClick(id, action, doneMessage) {
   document.getElementById(id).addEventListener("click", async () => {
     status.textContent = "";
     try {
       await action(await readCsv());
-      status.textContent = done;
+      status.textContent = doneMessage;
     } catch (error) {
       status.textContent = error.message;
     }

@@ -1,13 +1,13 @@
 ---
 todos:
   - id: convert
-    status: pending
+    status: completed
     content: Write the JSON to CSV converter in csv.js with tests in csv.test.js
   - id: popup
-    status: pending
+    status: completed
     content: Write popup.html and popup.js with the Save CSV and Copy buttons
   - id: manifest
-    status: pending
+    status: completed
     content: Write manifest.json
   - id: verify
     status: pending
@@ -34,7 +34,8 @@ Conversion rules:
 
 - Each item in a nested list of objects (here `data`) becomes one row.
 - The fields of its parent (`nemo`, `timeframe`, `region`, `border`) repeat on each row.
-- A nested object becomes dotted columns, such as `price.value`.
+- A nested object becomes dotted columns, such as `price.value`. A list inside a nested object also becomes rows.
+- Two columns with the same name never share a cell. The header uses the full path, then `_2`.
 - If one item has more than one nested list, those lists stay as JSON text in one cell.
 - Columns are the union of all keys, in the order they first appear.
 - Numbers stay as written (`0.00000`). The converter marks each number before it parses, so it works in Chromium 87.
@@ -43,7 +44,7 @@ Expected output for your page:
 
 ```text
 nemo,timeframe,region,border,marketDate,quantity,grossCI
-10XCZ-CEPS-GRIDE,DA,CORE,AT->CZ,2026-10-09T22:00:00,0.00000,0.00000
+10X-EXAMPLE-GRID,DA,CORE,AT->CZ,2026-10-09T22:00:00,0.00000,0.00000
 ```
 
 ## Files
