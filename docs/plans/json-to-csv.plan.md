@@ -47,6 +47,10 @@ nemo,timeframe,region,border,marketDate,quantity,grossCI
 10X-EXAMPLE-GRID,DA,CORE,AT->CZ,2026-10-09T22:00:00,0.00000,0.00000
 ```
 
+## Builds
+
+`chromium-87/` is Manifest V2, version 1.0.87. `chromium-latest/` is Manifest V3, version 1.0.159. The files below are in both folders. Only the manifest differs. `csv.test.js` is at the root.
+
 ## Files
 
 | Path | Change |

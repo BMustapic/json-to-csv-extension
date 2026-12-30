@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>JSON to CSV</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #ffffff;
+        --text: #1f2328;
+        --muted: #59636e;
+        --border: #d0d7de;
+        --hover: #f3f4f6;
+        --accent: #188052;
+        --accent-hover: #136c45;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #202124;
+          --text: #e8eaed;
+          --muted: #9aa0a6;
+          --border: #5f6368;
+          --hover: #2d2e31;
+        }
+      }
+      body {
+        width: 220px;
+        margin: 0;
+        padding: 14px;
+        background: var(--background);
+        color: var(--text);
+        font: 14px system-ui, sans-serif;
+      }
+      button {
+        display: block;
+        width: 100%;
+        margin-bottom: 8px;
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s;
+      }
+      button:hover {
+        background: var(--hover);
+      }
+      button.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #ffffff;
+      }
+      button.primary:hover {
+        border-color: var(--accent-hover);
+        background: var(--accent-hover);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button:focus {
+        outline: none;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="save" class="primary">Save CSV</button>
+    <button id="copy">Copy</button>
+    <p id="status" role="status"></p>
+    <script src="csv.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { jsonToCsv } = require("./csv.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const { jsonToCsv } = require("./chromium-87/csv.js");
 
 const csv = (...lines) => lines.join("\r\n");
 
@@ -108,4 +110,19 @@ test("keeps a text value that starts with the NUL character", () => {
 test("gives no text for JSON without data", () => {
   assert.equal(jsonToCsv("[]"), "");
   assert.equal(jsonToCsv("{}"), "");
+});
+
+test("both builds hold the same files apart from the manifest", () => {
+  const files = (folder) =>
+    fs
+      .readdirSync(path.join(__dirname, folder), { recursive: true, withFileTypes: false })
+      .filter((name) => name !== "manifest.json")
+      .sort();
+  const names = files("chromium-87");
+
+  assert.deepEqual(files("chromium-latest"), names);
+  for (const name of names) {
+    const [old, latest] = ["chromium-87", "chromium-latest"].map((folder) => path.join(__dirname, folder, name));
+    if (fs.statSync(old).isFile()) assert.ok(fs.readFileSync(old).equals(fs.readFileSync(latest)), name);
+  }
 });
