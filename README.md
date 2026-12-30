@@ -31,9 +31,10 @@ CORE,22:00,0.00000
 CORE,22:15,1.50000
 ```
 
-- When an item holds one list of objects, each object in the list becomes a row. The other fields repeat on each row.
+- When an item holds one list of objects, directly or inside a nested object, each object in the list becomes a row. The other fields repeat on each row.
 - A nested object becomes dotted columns, such as `price.value`.
-- Any other list stays as JSON text in one cell.
+- Any other list stays as JSON text in one cell. An empty list is `[]` and an empty object is `{}`.
+- A column uses the short field name. When two columns would have the same name, they use the full path, and `_2` if that is also taken.
 - Numbers stay as written.
 
 ## Limits

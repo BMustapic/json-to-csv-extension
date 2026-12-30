@@ -6,10 +6,10 @@ const csv = (...lines) => lines.join("\r\n");
 
 test("repeats the group fields on each data row and keeps numbers as written", () => {
   const input = `[
-    {"nemo":"10XCZ-CEPS-GRIDE","timeframe":"DA","region":"CORE","border":"AT->CZ","data":[
+    {"nemo":"10X-EXAMPLE-GRID","timeframe":"DA","region":"CORE","border":"AT->CZ","data":[
       {"marketDate":"2026-10-09T22:00:00","quantity":0.00000,"grossCI":0.00000},
       {"marketDate":"2026-10-09T22:15:00","quantity":12.50000,"grossCI":-3.10000}]},
-    {"nemo":"10XCZ-CEPS-GRIDE","timeframe":"IDA1","region":"CORE","border":"AT->CZ","data":[
+    {"nemo":"10X-EXAMPLE-GRID","timeframe":"IDA1","region":"CORE","border":"AT->CZ","data":[
       {"marketDate":"2026-10-08T22:00:00","quantity":0.00000,"grossCI":0.00000}]}
   ]`;
 
@@ -17,9 +17,9 @@ test("repeats the group fields on each data row and keeps numbers as written", (
     jsonToCsv(input),
     csv(
       "nemo,timeframe,region,border,marketDate,quantity,grossCI",
-      "10XCZ-CEPS-GRIDE,DA,CORE,AT->CZ,2026-10-09T22:00:00,0.00000,0.00000",
-      "10XCZ-CEPS-GRIDE,DA,CORE,AT->CZ,2026-10-09T22:15:00,12.50000,-3.10000",
-      "10XCZ-CEPS-GRIDE,IDA1,CORE,AT->CZ,2026-10-08T22:00:00,0.00000,0.00000",
+      "10X-EXAMPLE-GRID,DA,CORE,AT->CZ,2026-10-09T22:00:00,0.00000,0.00000",
+      "10X-EXAMPLE-GRID,DA,CORE,AT->CZ,2026-10-09T22:15:00,12.50000,-3.10000",
+      "10X-EXAMPLE-GRID,IDA1,CORE,AT->CZ,2026-10-08T22:00:00,0.00000,0.00000",
     ),
   );
 });
@@ -83,4 +83,29 @@ test("keeps numbers as written in a browser older than Chrome 114", (t) => {
     jsonToCsv('[{"s":"a \\"1.50\\" b","n":-1.50e+3,"a":[{"x":0.00}],"b":[{"y":2}]}]'),
     csv("s,n,a,b", '"a ""1.50"" b",-1.50e+3,"[{""x"":0.00}]","[{""y"":2}]"'),
   );
+});
+
+test("keeps both values when two columns have the same name", () => {
+  assert.equal(jsonToCsv('{"a.b":1,"a":{"b":2}}'), csv("a.b,a.b_2", "1,2"));
+});
+
+test("keeps the column of an empty list or object", () => {
+  assert.equal(jsonToCsv('[{"n":1,"tags":[],"meta":{}}]'), csv("n,tags,meta", "1,[],{}"));
+});
+
+test("keeps keys that are numbers in their place", () => {
+  assert.equal(jsonToCsv('{"b":"x","2024":5}'), csv("b,2024", "x,5"));
+});
+
+test("splits a list inside a wrapper object into rows", () => {
+  assert.equal(jsonToCsv('{"ok":true,"response":{"data":[{"q":1},{"q":2}]}}'), csv("ok,q", "true,1", "true,2"));
+});
+
+test("keeps a text value that starts with the NUL character", () => {
+  assert.equal(jsonToCsv('{"a":"\\u0000abc"}'), csv("a", "\u0000abc"));
+});
+
+test("gives no text for JSON without data", () => {
+  assert.equal(jsonToCsv("[]"), "");
+  assert.equal(jsonToCsv("{}"), "");
 });
