@@ -1,16 +1,30 @@
 const status = document.getElementById("status");
 
-// Chrome shows a raw JSON page as one <pre> directly in <body>. An HTML page with elements of its
-// own gives no text, so JSON inside it is not converted.
-const READ_PAGE = `document.contentType === "text/html" && document.body.children.length > 0
-  ? ""
-  : (document.querySelector("body > pre") || document.body).textContent`;
+// Runs in the page. Chrome shows a raw JSON page as one <pre> directly in <body>. An HTML page
+// with elements of its own gives no text, so JSON inside it is not converted.
+function readPageText() {
+  if (document.contentType === "text/html" && document.body.children.length > 0) return "";
+  return (document.querySelector("body > pre") || document.body).textContent;
+}
 
-// Manifest V2 APIs take callbacks in Chromium 87.
-function readPage() {
+// Both builds use this file. Manifest V3 has chrome.scripting. Chromium 87 has Manifest V2, whose
+// APIs take callbacks.
+async function readPage() {
+  const failed = "The extension cannot read this page.";
+
+  if (chrome.scripting) {
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const [injection] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readPageText });
+      return injection.result;
+    } catch {
+      throw new Error(failed);
+    }
+  }
+
   return new Promise((resolve, reject) => {
-    chrome.tabs.executeScript({ code: READ_PAGE }, (results) => {
-      if (chrome.runtime.lastError) reject(new Error("The extension cannot read this page."));
+    chrome.tabs.executeScript({ code: `(${readPageText})()` }, (results) => {
+      if (chrome.runtime.lastError) reject(new Error(failed));
       else resolve(results[0]);
     });
   });

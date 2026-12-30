@@ -4,13 +4,20 @@ A Chromium extension that saves or copies the JSON on a page as CSV. It works on
 
 ## Install
 
-The extension uses Manifest V2 and works with Chromium 87. Current Chrome releases do not load Manifest V2 extensions.
+There are two builds. Load the folder that matches your browser.
+
+| Folder | Version | Browser | Manifest |
+| ------ | ------- | ------- | -------- |
+| `chromium-87` | 1.0.87 | Chromium 87 | V2 |
+| `chromium-latest` | 1.0.159 | Current Chromium, Chrome and Edge (92 or later) | V3 |
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on "Developer mode".
-3. Click "Load unpacked" and select the repository folder.
+3. Click "Load unpacked" and select the folder from the table.
 
 After you update the files, click the reload arrow on the extension card.
+
+In Chromium 87 you can skip developer mode. Close Chromium, then start it with `--load-extension="<path to chromium-87>"`.
 
 ## Use
 

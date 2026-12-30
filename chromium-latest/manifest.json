@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "JSON to CSV",
+  "version": "1.0.159",
+  "description": "Saves or copies the JSON on a page as CSV.",
+  "minimum_chrome_version": "92",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "JSON to CSV",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  }
+}
